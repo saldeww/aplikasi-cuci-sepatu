@@ -689,20 +689,49 @@
                     font-size: 11px;
                 }
             }
+
+            .sidebar-bottom {
+                position: absolute;
+                bottom: 25px;
+                left: 18px;
+                right: 18px;
+                padding-top: 18px;
+                border-top: 1px solid #30304b;
+            }
+
+            .sidebar-bottom a {
+                display: block;
+                padding: 11px 13px;
+                color: #c4c4d8;
+                font-size: 13px;
+                border-radius: 9px;
+            }
         </style>
     </head>
 
     <body>
 
         <aside class="sidebar">
-            <div class="brand"><span>C</span> Cuci Disini</div>
+            <div class="brand">
+                <span class="brand-mark">C</span>
+                Cuci Disini
+            </div>
+
             <div class="menu-label">MENU UTAMA</div>
+
             <nav class="menu">
                 <a href="dashboard.php">⌂ Dashboard</a>
                 <a href="pesanan.php" class="active">📦 Manajemen Pesanan</a>
                 <a href="layanan.php">🧼 Manajemen Layanan</a>
+                <a href="feedback.php">💬 Manajemen Feedback</a>
+                <a href="users.php">👤 Manajemen User</a>
+
                 <a href="../index.php">↗ Lihat Website</a>
             </nav>
+
+            <div class="sidebar-bottom">
+                <a href="../logout.php">⇥ Keluar dari akun</a>
+            </div>
         </aside>
 
         <main class="main">
@@ -925,7 +954,14 @@
 
                         <h3 style="font-size:14px;margin-bottom:8px;">Item pesanan</h3>
 
-                        <?php foreach ($detail_items as $item): ?>
+                        <?php
+                        $subtotal_item = 0;
+
+                        foreach ($detail_items as $item) {
+                            $subtotal_item +=
+                                (float) $item['harga_satuan'] * (int) $item['jumlah'];
+                        }
+                        foreach ($detail_items as $item): ?>
                             <div class="item-row">
 
                                 <?php if (!empty($item['gambar'])): ?>
@@ -971,14 +1007,30 @@
                                 </div>
 
                                 <div class="item-price">
-                                    <?= formatRupiah($item['subtotal']) ?>
+                                    <?= formatRupiah(
+                                        (float) $item['harga_satuan'] * (int) $item['jumlah']
+                                    ) ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>
 
                         <div class="total-row">
+                            <span>Subtotal layanan</span>
+                            <strong><?= formatRupiah($subtotal_item) ?></strong>
+                        </div>
+
+                        <div class="total-row">
+                            <span>Biaya pengantaran</span>
+                            <strong>
+                                <?= formatRupiah($pesanan_detail['biaya_pengantaran'] ?? 0) ?>
+                            </strong>
+                        </div>
+
+                        <div class="total-row">
                             <span>Total pembayaran</span>
-                            <strong><?= formatRupiah($pesanan_detail['total_harga']) ?></strong>
+                            <strong>
+                                <?= formatRupiah($pesanan_detail['total_harga']) ?>
+                            </strong>
                         </div>
 
                         <div class="update-box">

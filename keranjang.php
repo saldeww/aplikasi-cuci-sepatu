@@ -612,48 +612,48 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
         </div>
     </header>
 
-<nav class="nav-bar" aria-label="Primary">
-    <div class="container">
-      <a href="layanan.php" class="all-cats">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <line x1="3" y1="6" x2="21" y2="6" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="18" x2="21" y2="18" />
-        </svg>
-        Semua Layanan
-      </a>
-      <div class="main-nav">
+    <nav class="nav-bar" aria-label="Primary">
+        <div class="container">
+            <a href="layanan.php" class="all-cats">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+                Semua Layanan
+            </a>
+            <div class="main-nav">
+                <a href="index.php">Home</a>
+                <a href="layanan.php">Layanan</a>
+                <a href="pesanan.php">Pesanan</a>
+                <a href="kontak.php">Kontak</a>
+                <a href="feedback.php">Feedback</a>
+                <a href="keranjang.php" aria-current="page">Keranjang</a>
+                <?php if (!$is_logged_in): ?>
+                    <a href="login.php">Login</a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Drawer -->
+    <div class="drawer" id="drawer" aria-hidden="true">
+        <div class="drawer-head">
+            <a href="index.php" class="brand"><span class="brand-mark">C</span> Cuci Disini</a>
+            <button class="drawer-close" aria-label="Close menu">Close ✕</button>
+        </div>
         <a href="index.php">Home</a>
         <a href="layanan.php">Layanan</a>
         <a href="pesanan.php">Pesanan</a>
         <a href="kontak.php">Kontak</a>
         <a href="feedback.php">Feedback</a>
-        <a href="keranjang.php" aria-current="page">Keranjang</a>
-        <?php if (!$is_logged_in): ?>
-          <a href="login.php">Login</a>
+        <?php if ($is_logged_in): ?>
+            <a href="profile.php">Profil Saya</a>
+            <a href="logout.php">Keluar</a>
+        <?php else: ?>
+            <a href="login.php" class="btn btn--indigo" style="margin-top:var(--s5);justify-content:center">Login / Daftar →</a>
         <?php endif; ?>
-      </div>
     </div>
-  </nav>
-
-  <!-- Mobile Drawer -->
-  <div class="drawer" id="drawer" aria-hidden="true">
-    <div class="drawer-head">
-      <a href="index.php" class="brand"><span class="brand-mark">C</span> Cuci Disini</a>
-      <button class="drawer-close" aria-label="Close menu">Close ✕</button>
-    </div>
-    <a href="index.php">Home</a>
-    <a href="layanan.php">Layanan</a>
-    <a href="pesanan.php">Pesanan</a>
-    <a href="kontak.php">Kontak</a>
-    <a href="feedback.php">Feedback</a>
-    <?php if ($is_logged_in): ?>
-      <a href="profile.php">Profil Saya</a>
-      <a href="logout.php">Keluar</a>
-    <?php else: ?>
-      <a href="login.php" class="btn btn--indigo" style="margin-top:var(--s5);justify-content:center">Login / Daftar →</a>
-    <?php endif; ?>
-  </div>
 
     <main id="main" class="container">
 
@@ -719,7 +719,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
                                 <img
                                     class="cart-image"
                                     src="<?= e($item['gambar'] ?: 'assets/img/no-image.png') ?>"
-                                    alt="<?= e($item['nama']) ?>"
+                                    alt="<?= e($item['nama_layanan']) ?>"
                                     onerror="this.src='assets/img/no-image.png'">
 
                                 <div class="item-info">
@@ -729,7 +729,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
                                     </span>
 
                                     <h3 class="item-name">
-                                        <?= e($item['nama']) ?>
+                                        <?= e($item['nama_layanan']) ?>
                                     </h3>
 
                                     <p class="item-time">
@@ -773,12 +773,10 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
 
                                             <option
                                                 value="<?= (int) $variant['id'] ?>"
+                                                data-durasi="<?= e($variant['durasi_label'] ?? '') ?>"
                                                 <?= ((int) $item['varian_id'] === (int) $variant['id']) ? 'selected' : '' ?>>
 
                                                 <?= e($variant['nama_varian']) ?>
-                                                <?php if (!empty($variant['durasi_label'])): ?>
-                                                    · <?= e($variant['durasi_label']) ?>
-                                                <?php endif; ?>
                                                 — <?= formatRupiah($variant['harga']) ?>
 
                                             </option>
@@ -786,6 +784,21 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
                                         <?php endforeach; ?>
 
                                     </select>
+
+                                    <small class="duration-info" id="durasi-<?= $kid ?>">
+                                        <?php
+                                        $durasi_terpilih = 'Tidak ditentukan';
+
+                                        foreach ($item_variants as $variant) {
+                                            if ((int) $item['varian_id'] === (int) $variant['id']) {
+                                                $durasi_terpilih = $variant['durasi_label'] ?: 'Tidak ditentukan';
+                                                break;
+                                            }
+                                        }
+                                        ?>
+
+                                        Estimasi pengerjaan: <?= e($durasi_terpilih) ?>
+                                    </small>
 
                                 </div>
 
@@ -1267,6 +1280,23 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
             document.body.appendChild(checkoutForm);
             checkoutForm.submit();
         }
+        // Update estimasi durasi saat varian berubah
+        document.querySelectorAll('[name="varian_id"]').forEach(select => {
+            const form = select.closest('.config-area');
+            const durationInfo = form.querySelector('.duration-info');
+
+            function updateDuration() {
+                const selectedOption = select.options[select.selectedIndex];
+                const duration = selectedOption?.dataset.durasi || 'Tidak ditentukan';
+
+                durationInfo.textContent = `Estimasi pengerjaan: ${duration}`;
+            }
+
+            select.addEventListener('change', updateDuration);
+
+            // Pastikan durasi awal sesuai pilihan
+            updateDuration();
+        });
     </script>
 
 </body>

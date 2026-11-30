@@ -24,7 +24,7 @@ function getCartItems($conn, $user_id)
             k.jumlah,
             k.catatan,
 
-            l.nama,
+            l.nama_layanan,
             l.gambar,
             l.waktu,
             l.status AS status_layanan,
@@ -34,6 +34,7 @@ function getCartItems($conn, $user_id)
             v.nama_varian,
             v.durasi_label,
             v.harga AS harga_varian,
+
 
             u.kode_ukuran,
             u.nama_ukuran,
@@ -131,7 +132,12 @@ function getCartItems($conn, $user_id)
 function getCartVariants($conn)
 {
     $result = $conn->query("
-        SELECT id, layanan_id, nama_varian, harga
+        SELECT
+            id,
+            layanan_id,
+            nama_varian,
+            durasi_label,
+            harga
         FROM layanan_varian
         WHERE status = 'Aktif'
         ORDER BY urutan ASC, id ASC
@@ -145,7 +151,6 @@ function getCartVariants($conn)
 
     return $variants;
 }
-
 /*
 |--------------------------------------------------------------------------
 | AMBIL PILIHAN UKURAN
