@@ -17,7 +17,16 @@ if (empty($_SESSION['user_id'])) {
     exit;
 }
 
-$user_id = (int) $_SESSION['user_id'];
+$user_id      = (int) $_SESSION['user_id'];
+$is_logged_in = true; // halaman ini hanya bisa diakses saat login
+
+// Cart count untuk badge navbar
+$cart_count = 0;
+$stmt_cart = $conn->prepare("SELECT COALESCE(SUM(jumlah), 0) FROM keranjang WHERE user_id = ?");
+$stmt_cart->bind_param("i", $user_id);
+$stmt_cart->execute();
+$cart_count = (int) $stmt_cart->get_result()->fetch_row()[0];
+$stmt_cart->close();
 
 // CSRF token
 if (empty($_SESSION['csrf_token'])) {
@@ -66,90 +75,14 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
 
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <link rel="stylesheet" href="assets/css/styles.css" />
     <style>
         :root {
             --primary: #4f46e5;
             --primary-dark: #3730a3;
-            --paper: #f7f7fb;
-            --white: #fff;
-            --dark: #17172b;
-            --muted: #77778b;
-            --border: #e9e9f0;
             --danger: #dc2626;
             --success: #15803d;
             --radius: 17px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--paper);
-            color: var(--dark);
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        button,
-        input,
-        select,
-        textarea {
-            font: inherit;
-        }
-
-        .container {
-            width: min(1160px, 92%);
-            margin: auto;
-        }
-
-        .navbar {
-            background: #fff;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .nav-inner {
-            min-height: 72px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .brand {
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .brand-mark {
-            display: inline-grid;
-            place-items: center;
-            width: 35px;
-            height: 35px;
-            margin-right: 7px;
-            border-radius: 10px;
-            background: var(--primary);
-            color: #fff;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 25px;
-            color: var(--muted);
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .nav-links a:hover,
-        .nav-links .active {
-            color: var(--primary);
         }
 
         .page-header {
@@ -598,15 +531,6 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
         }
 
         @media(max-width: 520px) {
-            .nav-links {
-                gap: 12px;
-                font-size: 11px;
-            }
-
-            .brand {
-                font-size: 17px;
-            }
-
             .cart-item {
                 padding: 16px;
             }
@@ -656,25 +580,82 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
 
 <body>
 
-    <nav class="navbar">
-        <div class="container nav-inner">
-
+    <!-- Header -->
+    <header class="site-header">
+        <div class="container">
             <a href="index.php" class="brand">
                 <span class="brand-mark">C</span>
                 Cuci Disini
             </a>
 
-            <div class="nav-links">
-                <a href="index.php">Home</a>
-                <a href="layanan.php">Layanan</a>
-                <a href="keranjang.php" class="active">Keranjang</a>
-                <a href="pesanan.php">Pesanan</a>
+            <div class="icon-row">
+                <a href="profile.php" class="icon-btn" aria-label="Profil Saya">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+                    </svg>
+                </a>
+
+                <a href="keranjang.php" class="icon-btn icon-btn--cart" aria-label="Keranjang">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2l-2 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7l-2-5z" />
+                        <path d="M4 7h16" />
+                        <path d="M16 11a4 4 0 0 1-8 0" />
+                    </svg>
+                    <?php if ($cart_count > 0): ?>
+                        <span class="count"><?= $cart_count ?></span>
+                    <?php endif; ?>
+                </a>
+
+                <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">≡</button>
             </div>
-
         </div>
-    </nav>
+    </header>
 
-    <main class="container">
+<nav class="nav-bar" aria-label="Primary">
+    <div class="container">
+      <a href="layanan.php" class="all-cats">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+        Semua Layanan
+      </a>
+      <div class="main-nav">
+        <a href="index.php">Home</a>
+        <a href="layanan.php">Layanan</a>
+        <a href="pesanan.php">Pesanan</a>
+        <a href="kontak.php">Kontak</a>
+        <a href="feedback.php">Feedback</a>
+        <a href="keranjang.php" aria-current="page">Keranjang</a>
+        <?php if (!$is_logged_in): ?>
+          <a href="login.php">Login</a>
+        <?php endif; ?>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <a href="index.php" class="brand"><span class="brand-mark">C</span> Cuci Disini</a>
+      <button class="drawer-close" aria-label="Close menu">Close ✕</button>
+    </div>
+    <a href="index.php">Home</a>
+    <a href="layanan.php">Layanan</a>
+    <a href="pesanan.php">Pesanan</a>
+    <a href="kontak.php">Kontak</a>
+    <a href="feedback.php">Feedback</a>
+    <?php if ($is_logged_in): ?>
+      <a href="profile.php">Profil Saya</a>
+      <a href="logout.php">Keluar</a>
+    <?php else: ?>
+      <a href="login.php" class="btn btn--indigo" style="margin-top:var(--s5);justify-content:center">Login / Daftar →</a>
+    <?php endif; ?>
+  </div>
+
+    <main id="main" class="container">
 
         <header class="page-header">
 
@@ -756,7 +737,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
                                     </p>
 
                                     <div class="unit-price" data-unit-price>
-                                        <?= rupiah($item['harga_satuan']) ?> / item
+                                        <?= formatRupiah($item['harga_satuan']) ?> / item
                                     </div>
 
                                 </div>
@@ -798,7 +779,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
                                                 <?php if (!empty($variant['durasi_label'])): ?>
                                                     · <?= e($variant['durasi_label']) ?>
                                                 <?php endif; ?>
-                                                — <?= rupiah($variant['harga']) ?>
+                                                — <?= formatRupiah($variant['harga']) ?>
 
                                             </option>
 
@@ -826,7 +807,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
 
                                                     <?= e($size['nama_ukuran']) ?>
                                                     <?php if ((float) $size['harga_tambahan'] > 0): ?>
-                                                        (+<?= rupiah($size['harga_tambahan']) ?>)
+                                                        (+<?= formatRupiah($size['harga_tambahan']) ?>)
                                                     <?php else: ?>
                                                         (Harga dasar)
                                                     <?php endif; ?>
@@ -892,7 +873,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
                                                     </span>
 
                                                     <span class="addon-price">
-                                                        +<?= rupiah($addon['harga']) ?>
+                                                        +<?= formatRupiah($addon['harga']) ?>
                                                     </span>
 
                                                 </label>
@@ -959,7 +940,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
                                 <div>
                                     <div class="subtotal-label">Subtotal item</div>
                                     <div class="subtotal" data-subtotal>
-                                        <?= rupiah($item['subtotal']) ?>
+                                        <?= formatRupiah($item['subtotal']) ?>
                                     </div>
                                 </div>
 
@@ -1014,7 +995,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
 
                 <div class="summary-row">
                     <span>Biaya layanan</span>
-                    <strong id="summary-service-total"><?= rupiah($total) ?></strong>
+                    <strong id="summary-service-total"><?= formatRupiah($total) ?></strong>
                 </div>
 
                 <div class="summary-row">
@@ -1024,7 +1005,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
 
                 <div class="summary-row summary-total">
                     <span>Total</span>
-                    <strong id="summary-grand-total"><?= rupiah($total) ?></strong>
+                    <strong id="summary-grand-total"><?= formatRupiah($total) ?></strong>
                 </div>
 
                 <?php if (!empty($items) && $cart_ready): ?>
@@ -1081,7 +1062,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
             }));
         }
 
-        const formatRupiah = (angka) => {
+        const formatformatRupiah = (angka) => {
             return new Intl.NumberFormat('id-ID', {
                 style: 'currency',
                 currency: 'IDR',
@@ -1156,7 +1137,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
 
                         if (unitPrice) {
                             unitPrice.textContent =
-                                formatRupiah(result.item.harga_satuan) + ' / item';
+                                formatformatRupiah(result.item.harga_satuan) + ' / item';
                         }
 
                         // Update subtotal item
@@ -1165,15 +1146,15 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
 
                         if (subtotal) {
                             subtotal.textContent =
-                                formatRupiah(result.item.subtotal);
+                                formatformatRupiah(result.item.subtotal);
                         }
 
                         // Update total keranjang
                         document.querySelector('#summary-service-total').textContent =
-                            formatRupiah(result.cart.total);
+                            formatformatRupiah(result.cart.total);
 
                         document.querySelector('#summary-grand-total').textContent =
-                            formatRupiah(result.cart.total);
+                            formatformatRupiah(result.cart.total);
 
                         document.querySelector('#total-item-count').textContent =
                             result.cart.total_item;

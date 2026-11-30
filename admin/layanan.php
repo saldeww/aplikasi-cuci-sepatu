@@ -21,32 +21,58 @@ $csrf = $_SESSION['csrf_layanan'];
 $flash = $_SESSION['flash_layanan'] ?? null;
 unset($_SESSION['flash_layanan']);
 
-$q = trim($_GET['q'] ?? '');
-$kategori = (int) ($_GET['kategori'] ?? 0);
-$status = $_GET['status'] ?? '';
+// Sanitasi & validasi parameter filter
+$q = trim((string) ($_GET['q'] ?? ''));
+if (mb_strlen($q) > 100) {
+    $q = mb_substr($q, 0, 100);
+}
 
+$kategori = filter_input(INPUT_GET, 'kategori', FILTER_VALIDATE_INT);
+$kategori = ($kategori !== false && $kategori > 0) ? $kategori : 0;
+
+$allowed_status = ['Aktif', 'Nonaktif'];
+$raw_status = (string) ($_GET['status'] ?? '');
+$status = in_array($raw_status, $allowed_status, true) ? $raw_status : '';
+
+// Ambil daftar kategori
+$kategori_list = [];
 $kategori_result = $conn->query("
     SELECT id, nama
     FROM category
     ORDER BY nama ASC
 ");
 
-$kategori_list = [];
-
-while ($row = $kategori_result->fetch_assoc()) {
-    $kategori_list[] = $row;
+if ($kategori_result instanceof mysqli_result) {
+    while ($row = $kategori_result->fetch_assoc()) {
+        $kategori_list[] = $row;
+    }
+    $kategori_result->free();
 }
+
+// Ambil statistik layanan
+$stats = [
+    'total' => 0,
+    'aktif' => 0,
+    'nonaktif' => 0,
+];
 
 $total_result = $conn->query("
     SELECT
         COUNT(*) AS total,
-        SUM(status = 'Aktif') AS aktif,
-        SUM(status = 'Nonaktif') AS nonaktif
+        SUM(CASE WHEN status = 'Aktif' THEN 1 ELSE 0 END) AS aktif,
+        SUM(CASE WHEN status = 'Nonaktif' THEN 1 ELSE 0 END) AS nonaktif
     FROM layanan
 ");
 
-$stats = $total_result->fetch_assoc();
+if ($total_result instanceof mysqli_result) {
+    $fetched_stats = $total_result->fetch_assoc();
+    if ($fetched_stats) {
+        $stats = array_merge($stats, $fetched_stats);
+    }
+    $total_result->free();
+}
 
+// Susun query daftar layanan dengan prepared statement
 $sql = "
     SELECT
         l.id,
@@ -81,37 +107,56 @@ if ($kategori > 0) {
     $types .= 'i';
 }
 
-if (in_array($status, ['Aktif', 'Nonaktif'], true)) {
+if ($status !== '') {
     $sql .= " AND l.status = ?";
     $params[] = $status;
     $types .= 's';
 }
 
-$sql .= " ORDER BY l.created_at DESC, l.id DESC";
-
-$stmt = $conn->prepare($sql);
-
-if ($params) {
-    $stmt->bind_param($types, ...$params);
-}
-
-$stmt->execute();
-$result = $stmt->get_result();
+$sql .= " ORDER BY l.id DESC";
 
 $layanan_list = [];
+$stmt = $conn->prepare($sql);
 
-while ($row = $result->fetch_assoc()) {
-    $layanan_list[] = $row;
+if ($stmt) {
+    if ($params) {
+        $stmt->bind_param($types, ...$params);
+    }
+
+    if ($stmt->execute()) {
+        $result = $stmt->get_result();
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $layanan_list[] = $row;
+            }
+            $result->free();
+        }
+    }
+
+    $stmt->close();
 }
-
-$stmt->close();
 
 function layananBadgeClass($status)
 {
     return $status === 'Aktif' ? 'active' : 'inactive';
 }
-?>
 
+function resolveGambarSrc($gambar)
+{
+    $path = trim((string) $gambar);
+    if ($path === '') {
+        return '';
+    }
+
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+
+    return '../' . ltrim($path, '/');
+}
+
+$has_filter = ($q !== '' || $kategori > 0 || $status !== '');
+?>
 <!DOCTYPE html>
 <html lang="id">
 
@@ -125,7 +170,9 @@ function layananBadgeClass($status)
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        * {
+        *,
+        *::before,
+        *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -300,6 +347,7 @@ function layananBadgeClass($status)
         .filter-card {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 10px;
             padding: 16px;
             background: white;
@@ -325,6 +373,7 @@ function layananBadgeClass($status)
         }
 
         .filter-card button {
+            min-height: 42px;
             padding: 0 17px;
             border: 0;
             border-radius: 9px;
@@ -333,6 +382,26 @@ function layananBadgeClass($status)
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
+        }
+
+        .filter-card button:hover {
+            background: #e0e7ff;
+        }
+
+        .reset-btn {
+            display: inline-flex;
+            align-items: center;
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 9px;
+            background: #f1f3f6;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .reset-btn:hover {
+            background: #e2e8f0;
         }
 
         .table-card {
@@ -447,7 +516,8 @@ function layananBadgeClass($status)
         }
 
         .edit-btn,
-        .toggle-btn {
+        .toggle-btn,
+        .delete-btn {
             padding: 8px 10px;
             border: 0;
             border-radius: 8px;
@@ -455,7 +525,8 @@ function layananBadgeClass($status)
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
-            color: #ff0000;
+            text-decoration: none;
+            display: inline-block;
         }
 
         .edit-btn {
@@ -466,6 +537,15 @@ function layananBadgeClass($status)
         .toggle-btn {
             background: #f1f3f6;
             color: #475569;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
         }
 
         .empty {
@@ -564,8 +644,8 @@ function layananBadgeClass($status)
         </header>
 
         <?php if ($flash): ?>
-            <div class="flash <?= e($flash['type']) ?>">
-                <?= e($flash['message']) ?>
+            <div class="flash <?= e($flash['type'] ?? 'success') ?>">
+                <?= e($flash['message'] ?? '') ?>
             </div>
         <?php endif; ?>
 
@@ -590,7 +670,8 @@ function layananBadgeClass($status)
             <input
                 type="search"
                 name="q"
-                placeholder="Cari nama layanan..."
+                maxlength="100"
+                placeholder="Cari nama atau deskripsi layanan..."
                 value="<?= e($q) ?>">
 
             <select name="kategori">
@@ -616,6 +697,10 @@ function layananBadgeClass($status)
             </select>
 
             <button type="submit">Terapkan Filter</button>
+
+            <?php if ($has_filter): ?>
+                <a href="layanan.php" class="reset-btn">Reset</a>
+            <?php endif; ?>
         </form>
 
         <section class="table-card">
@@ -648,12 +733,13 @@ function layananBadgeClass($status)
                             </tr>
                         <?php else: ?>
                             <?php foreach ($layanan_list as $item): ?>
+                                <?php $gambarSrc = resolveGambarSrc($item['gambar'] ?? ''); ?>
                                 <tr>
                                     <td>
                                         <div class="service">
-                                            <?php if (!empty($item['gambar'])): ?>
+                                            <?php if ($gambarSrc !== ''): ?>
                                                 <img
-                                                    src="../<?= e(ltrim($item['gambar'], '/')) ?>"
+                                                    src="<?= e($gambarSrc) ?>"
                                                     alt="<?= e($item['nama']) ?>">
                                             <?php else: ?>
                                                 <div class="service-placeholder"></div>
@@ -670,7 +756,7 @@ function layananBadgeClass($status)
 
                                     <td><?= e($item['nama_kategori'] ?? 'Tanpa kategori') ?></td>
 
-                                    <td class="price"><?= rupiah($item['harga']) ?></td>
+                                    <td class="price"><?= formatRupiah($item['harga']) ?></td>
 
                                     <td><?= e($item['waktu'] ?: '-') ?></td>
 
@@ -682,7 +768,7 @@ function layananBadgeClass($status)
 
                                     <td>
                                         <div class="actions">
-                                            <a href="edit_layanan.php?id=<?= (int)$item['id'] ?>" class="action-btn">
+                                            <a href="edit_layanan.php?id=<?= (int) $item['id'] ?>" class="edit-btn">
                                                 Edit
                                             </a>
 
@@ -690,13 +776,26 @@ function layananBadgeClass($status)
                                                 action="handlers/layanan_handler.php"
                                                 method="POST"
                                                 onsubmit="return confirm('Yakin ingin mengubah status layanan ini?')">
-
                                                 <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
                                                 <input type="hidden" name="aksi" value="toggle_status">
                                                 <input type="hidden" name="layanan_id" value="<?= (int) $item['id'] ?>">
-
-                                                <button type="submit" class="toggle-btn ">
+                                                <button type="submit" class="toggle-btn">
                                                     <?= $item['status'] === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan' ?>
+                                                </button>
+                                            </form>
+
+                                            <form
+                                                action="handlers/layanan_handler.php"
+                                                method="POST"
+                                                onsubmit="return confirmDeleteLayanan(this)">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
+                                                <input type="hidden" name="aksi" value="hapus">
+                                                <input type="hidden" name="layanan_id" value="<?= (int) $item['id'] ?>">
+                                                <button
+                                                    type="submit"
+                                                    class="delete-btn"
+                                                    data-nama="<?= e($item['nama']) ?>">
+                                                    Hapus
                                                 </button>
                                             </form>
                                         </div>
@@ -710,6 +809,14 @@ function layananBadgeClass($status)
         </section>
 
     </main>
+
+    <script>
+        function confirmDeleteLayanan(form) {
+            const btn = form.querySelector('.delete-btn');
+            const nama = btn ? (btn.dataset.nama || 'layanan ini') : 'layanan ini';
+            return confirm('Hapus layanan ' + JSON.stringify(nama) + '?\nTindakan ini tidak dapat dibatalkan.');
+        }
+    </script>
 
 </body>
 
