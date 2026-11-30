@@ -78,7 +78,7 @@ function handleCheckoutRequest($conn, $user_id)
         return 'Metode pembayaran tidak valid.';
     }
 
-    if (!in_array($metode_pengantaran, ['Antar-Jemput', 'Antar', 'Jemput'], true)) {
+    if (!in_array($metode_pengantaran, ['Antar-Jemput', 'Antar-ke-outlet', 'Jemput-Ambil-Sendiri'], true)) {
         return 'Metode pengantaran tidak valid.';
     }
 

@@ -11,11 +11,11 @@ $user_id      = $is_logged_in ? (int) $_SESSION['user_id'] : 0;
 // Jumlah item di keranjang (hanya jika login)
 $cart_count = 0;
 if ($is_logged_in) {
-    $stmt = $conn->prepare("SELECT COALESCE(SUM(jumlah), 0) FROM keranjang WHERE user_id = ?");
-    $stmt->bind_param("i", $user_id);
-    $stmt->execute();
-    $cart_count = (int) $stmt->get_result()->fetch_row()[0];
-    $stmt->close();
+  $stmt = $conn->prepare("SELECT COALESCE(SUM(jumlah), 0) FROM keranjang WHERE user_id = ?");
+  $stmt->bind_param("i", $user_id);
+  $stmt->execute();
+  $cart_count = (int) $stmt->get_result()->fetch_row()[0];
+  $stmt->close();
 }
 
 $layanan_unggulan = array_slice($layanan_list, 0, 5);
@@ -57,9 +57,9 @@ $layanan_unggulan = array_slice($layanan_list, 0, 5);
         <?php else: ?>
           <a href="login.php" class="icon-btn" aria-label="Login">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-              <polyline points="10 17 15 12 10 7"/>
-              <line x1="15" y1="12" x2="3" y2="12"/>
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
             </svg>
           </a>
         <?php endif; ?>
@@ -229,9 +229,9 @@ $layanan_unggulan = array_slice($layanan_list, 0, 5);
             <?php foreach ($layanan_unggulan as $item): ?>
               <article class="product-card">
                 <div class="img-wrap">
-                  <img src="<?= e($item['gambar']) ?>" alt="<?= e($item['nama']) ?>" loading="lazy" />
+                  <img src="<?= e($item['gambar']) ?>" alt="<?= e($item['nama_layanan']) ?>" loading="lazy" />
                 </div>
-                <a href="layanan.php" class="name"><?= e($item['nama']) ?></a>
+                <a href="layanan.php" class="name"><?= e($item['nama_layanan']) ?></a>
                 <div class="price">
                   <span class="now"><?= formatRupiah($item['harga']) ?></span>
                 </div>

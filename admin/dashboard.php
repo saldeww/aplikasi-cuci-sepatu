@@ -626,6 +626,7 @@ function statusClass($status)
                 grid-template-columns: 1fr;
             }
         }
+
         .chart-period-btn,
         .chart-type-btn {
             padding: 8px 14px;
@@ -668,6 +669,9 @@ function statusClass($status)
             <a href="dashboard.php" class="active">⌂ Dashboard</a>
             <a href="pesanan.php">📦 Manajemen Pesanan</a>
             <a href="layanan.php">🧼 Manajemen Layanan</a>
+            <a href="feedback.php">💬 Manajemen Feedback</a>
+            <a href="users.php">👤 Manajemen User</a>
+
             <a href="../index.php">↗ Lihat Website</a>
         </nav>
 
@@ -714,7 +718,9 @@ function statusClass($status)
                     <span class="stat-label">Total Pesanan</span>
                     <span class="stat-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M6 2l-2 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7l-2-5z"/><path d="M4 7h16"/><path d="M16 11a4 4 0 0 1-8 0"/>
+                            <path d="M6 2l-2 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7l-2-5z" />
+                            <path d="M4 7h16" />
+                            <path d="M16 11a4 4 0 0 1-8 0" />
                         </svg>
                     </span>
                 </div>
@@ -727,7 +733,9 @@ function statusClass($status)
                     <span class="stat-label">Perlu Ditindak</span>
                     <span class="stat-icon" style="background:#fef3c7;">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
                         </svg>
                     </span>
                 </div>
@@ -742,7 +750,10 @@ function statusClass($status)
                     <span class="stat-label">Pesanan Hari Ini</span>
                     <span class="stat-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
                         </svg>
                     </span>
                 </div>
@@ -755,7 +766,8 @@ function statusClass($status)
                     <span class="stat-label">Total Nilai Transaksi</span>
                     <span class="stat-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                         </svg>
                     </span>
                 </div>
@@ -770,7 +782,7 @@ function statusClass($status)
                     <span class="stat-label">Layanan Aktif</span>
                     <span class="stat-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                         </svg>
                     </span>
                 </div>
@@ -895,105 +907,111 @@ function statusClass($status)
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script>
-    (function () {
-        const DATA = {
-            bulan: {
-                labels:  <?= json_encode($chart_labels) ?>,
-                pesanan: <?= json_encode($chart_pesanan) ?>,
-                omzet:   <?= json_encode($chart_omzet) ?>
-            },
-            kuartal: {
-                labels:  <?= json_encode($chart_q_labels) ?>,
-                pesanan: <?= json_encode($chart_q_pesanan) ?>,
-                omzet:   <?= json_encode($chart_q_omzet) ?>
-            },
-            tahun: {
-                labels:  <?= json_encode($chart_y_labels) ?>,
-                pesanan: <?= json_encode($chart_y_pesanan) ?>,
-                omzet:   <?= json_encode($chart_y_omzet) ?>
-            }
-        };
+        (function() {
+            const DATA = {
+                bulan: {
+                    labels: <?= json_encode($chart_labels) ?>,
+                    pesanan: <?= json_encode($chart_pesanan) ?>,
+                    omzet: <?= json_encode($chart_omzet) ?>
+                },
+                kuartal: {
+                    labels: <?= json_encode($chart_q_labels) ?>,
+                    pesanan: <?= json_encode($chart_q_pesanan) ?>,
+                    omzet: <?= json_encode($chart_q_omzet) ?>
+                },
+                tahun: {
+                    labels: <?= json_encode($chart_y_labels) ?>,
+                    pesanan: <?= json_encode($chart_y_pesanan) ?>,
+                    omzet: <?= json_encode($chart_y_omzet) ?>
+                }
+            };
 
-        let currentPeriod = 'bulan';
-        let currentType   = 'pesanan';
+            let currentPeriod = 'bulan';
+            let currentType = 'pesanan';
 
-        const ctx = document.getElementById('salesChart').getContext('2d');
+            const ctx = document.getElementById('salesChart').getContext('2d');
 
-        const chart = new Chart(ctx, {
-            type: 'bar',
-            data: buildData(),
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function (item) {
-                                if (currentType === 'omzet') {
-                                    return 'Rp ' + Number(item.raw).toLocaleString('id-ID');
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: buildData(),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(item) {
+                                    if (currentType === 'omzet') {
+                                        return 'Rp ' + Number(item.raw).toLocaleString('id-ID');
+                                    }
+                                    return item.raw + ' pesanan';
                                 }
-                                return item.raw + ' pesanan';
                             }
                         }
-                    }
-                },
-                scales: {
-                    x: { grid: { display: false } },
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function (val) {
-                                if (currentType === 'omzet') {
-                                    if (val >= 1000000) return 'Rp ' + (val / 1000000).toFixed(1) + 'jt';
-                                    if (val >= 1000) return 'Rp ' + (val / 1000).toFixed(0) + 'rb';
-                                    return 'Rp ' + val;
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(val) {
+                                    if (currentType === 'omzet') {
+                                        if (val >= 1000000) return 'Rp ' + (val / 1000000).toFixed(1) + 'jt';
+                                        if (val >= 1000) return 'Rp ' + (val / 1000).toFixed(0) + 'rb';
+                                        return 'Rp ' + val;
+                                    }
+                                    return val;
                                 }
-                                return val;
                             }
                         }
                     }
                 }
+            });
+
+            function buildData() {
+                const d = DATA[currentPeriod];
+                const values = currentType === 'pesanan' ? d.pesanan : d.omzet;
+                return {
+                    labels: d.labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: 'rgba(99, 102, 241, 0.75)',
+                        borderRadius: 7,
+                        borderSkipped: false
+                    }]
+                };
             }
-        });
 
-        function buildData() {
-            const d = DATA[currentPeriod];
-            const values = currentType === 'pesanan' ? d.pesanan : d.omzet;
-            return {
-                labels: d.labels,
-                datasets: [{
-                    data: values,
-                    backgroundColor: 'rgba(99, 102, 241, 0.75)',
-                    borderRadius: 7,
-                    borderSkipped: false
-                }]
-            };
-        }
+            function refresh() {
+                chart.data = buildData();
+                chart.update();
+            }
 
-        function refresh() {
-            chart.data = buildData();
-            chart.update();
-        }
-
-        document.querySelectorAll('.chart-period-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('.chart-period-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentPeriod = btn.dataset.period;
-                refresh();
+            document.querySelectorAll('.chart-period-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.chart-period-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentPeriod = btn.dataset.period;
+                    refresh();
+                });
             });
-        });
 
-        document.querySelectorAll('.chart-type-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('.chart-type-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentType = btn.dataset.type;
-                refresh();
+            document.querySelectorAll('.chart-type-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.chart-type-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentType = btn.dataset.type;
+                    refresh();
+                });
             });
-        });
-    })();
+        })();
     </script>
 
 </body>

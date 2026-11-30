@@ -77,7 +77,7 @@ $sql = "
     SELECT
         l.id,
         l.category_id,
-        l.nama,
+        l.nama_layanan,
         l.deskripsi,
         l.waktu,
         l.harga,
@@ -94,7 +94,7 @@ $params = [];
 $types = '';
 
 if ($q !== '') {
-    $sql .= " AND (l.nama LIKE ? OR l.deskripsi LIKE ?)";
+    $sql .= " AND (l.nama_layanan LIKE ? OR l.deskripsi LIKE ?)";
     $keyword = "%{$q}%";
     $params[] = $keyword;
     $params[] = $keyword;
@@ -610,6 +610,23 @@ $has_filter = ($q !== '' || $kategori > 0 || $status !== '');
                 font-size: 10px;
             }
         }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            right: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #30304b;
+        }
+
+        .sidebar-bottom a {
+            display: block;
+            padding: 11px 13px;
+            color: #c4c4d8;
+            font-size: 13px;
+            border-radius: 9px;
+        }
     </style>
 </head>
 
@@ -620,12 +637,28 @@ $has_filter = ($q !== '' || $kategori > 0 || $status !== '');
 
         <div class="menu-label">MENU UTAMA</div>
 
-        <nav class="menu">
-            <a href="dashboard.php">⌂ Dashboard</a>
-            <a href="pesanan.php">📦 Manajemen Pesanan</a>
-            <a href="layanan.php" class="active">🧼 Manajemen Layanan</a>
-            <a href="../index.php">↗ Lihat Website</a>
-        </nav>
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">C</span>
+                Cuci Disini
+            </div>
+
+            <div class="menu-label">MENU UTAMA</div>
+
+            <nav class="menu">
+                <a href="dashboard.php">⌂ Dashboard</a>
+                <a href="pesanan.php">📦 Manajemen Pesanan</a>
+                <a href="layanan.php" class="active">🧼 Manajemen Layanan</a>
+                <a href="feedback.php">💬 Manajemen Feedback</a>
+                <a href="users.php">👤 Manajemen User</a>
+
+                <a href="../index.php">↗ Lihat Website</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="../logout.php">⇥ Keluar dari akun</a>
+            </div>
+        </aside>
     </aside>
 
     <main class="main">
@@ -681,7 +714,7 @@ $has_filter = ($q !== '' || $kategori > 0 || $status !== '');
                     <option
                         value="<?= (int) $cat['id'] ?>"
                         <?= $kategori === (int) $cat['id'] ? 'selected' : '' ?>>
-                        <?= e($cat['nama']) ?>
+                        <?= e($cat['nama_layanan']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -740,13 +773,13 @@ $has_filter = ($q !== '' || $kategori > 0 || $status !== '');
                                             <?php if ($gambarSrc !== ''): ?>
                                                 <img
                                                     src="<?= e($gambarSrc) ?>"
-                                                    alt="<?= e($item['nama']) ?>">
+                                                    alt="<?= e($item['nama_layanan']) ?>">
                                             <?php else: ?>
                                                 <div class="service-placeholder"></div>
                                             <?php endif; ?>
 
                                             <div>
-                                                <strong><?= e($item['nama']) ?></strong>
+                                                <strong><?= e($item['nama_layanan']) ?></strong>
                                                 <small>
                                                     <?= e($item['badge'] ?: 'Tanpa badge') ?>
                                                 </small>
@@ -794,7 +827,7 @@ $has_filter = ($q !== '' || $kategori > 0 || $status !== '');
                                                 <button
                                                     type="submit"
                                                     class="delete-btn"
-                                                    data-nama="<?= e($item['nama']) ?>">
+                                                    data-nama="<?= e($item['nama_layanan']) ?>">
                                                     Hapus
                                                 </button>
                                             </form>

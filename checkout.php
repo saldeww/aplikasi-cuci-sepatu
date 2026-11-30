@@ -362,6 +362,21 @@ if (
                 grid-template-columns: 1fr;
             }
         }
+
+        .btn.checkout-submit {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .btn.checkout-submit:hover {
+            background: #1d4ed8;
+        }
     </style>
 
 </head>
@@ -528,14 +543,14 @@ if (
                                     'icon'     => '<path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect x="9" y="11" width="14" height="10" rx="1"/><circle cx="12" cy="21" r=".5" fill="currentColor"/><circle cx="20" cy="21" r=".5" fill="currentColor"/>',
                                 ],
                                 [
-                                    'value'    => 'Antar',
+                                    'value'    => 'Antar-ke-outlet',
                                     'label'    => 'Antar ke Outlet',
                                     'badge'    => null,
                                     'desc'     => 'Kamu mengantarkan sepatu ke outlet, lalu sepatu yang sudah selesai akan diantar ke alamat kamu.',
                                     'icon'     => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
                                 ],
                                 [
-                                    'value'    => 'Jemput',
+                                    'value'    => 'Jemput-Ambil-Sendiri',
                                     'label'    => 'Jemput & Ambil Sendiri',
                                     'badge'    => null,
                                     'desc'     => 'Kurir menjemput sepatu dari alamat kamu. Setelah selesai, kamu mengambilnya sendiri di outlet.',
@@ -647,7 +662,7 @@ if (
 
                                     <div style="flex:1;">
                                         <strong>
-                                            <?= e($item['nama']) ?>
+                                            <?= e($item['nama_layanan']) ?>
                                         </strong>
 
                                         <div style="margin-top:5px;">

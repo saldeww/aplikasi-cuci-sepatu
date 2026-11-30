@@ -19,7 +19,7 @@ function getCheckoutCart($conn, $user_id)
             k.jumlah,
             k.catatan,
 
-            l.nama,
+            l.nama_layanan,
             l.gambar,
             l.waktu,
             l.status AS status_layanan,
@@ -63,6 +63,7 @@ function getCheckoutCart($conn, $user_id)
 
     $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     $stmt->close();
+
 
     // Ambil addon yang dipilih.
     $stmt = $conn->prepare("
@@ -227,7 +228,7 @@ function createCheckoutOrder(
                 k.jumlah,
                 k.catatan,
 
-                l.nama AS nama_layanan,
+                l.nama_layanan AS nama_layanan,
                 l.status AS status_layanan,
 
                 v.nama_varian,
@@ -475,28 +476,29 @@ function createCheckoutOrder(
             strtoupper(bin2hex(random_bytes(3)));
 
         $stmt = $conn->prepare("
-            INSERT INTO pesanan (
-                no_pesanan,
-                user_id,
-                nama_lengkap,
-                no_wa,
-                alamat_pengantaran,
-                latitude,
-                longitude,
-                total_harga,
-                status_pesanan,
-                status_pembayaran,
-                metode_pembayaran,
-                metode_pengantaran,
-                jadwal_pelaksanaan
-            ) VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?,
-                'Pending', 'Unpaid', ?, ?, ?
-            )
-        ");
+    INSERT INTO pesanan (
+        no_pesanan,
+        user_id,
+        nama_lengkap,
+        no_wa,
+        alamat_pengantaran,
+        latitude,
+        longitude,
+        total_harga,
+        biaya_pengantaran,
+        status_pesanan,
+        status_pembayaran,
+        metode_pembayaran,
+        metode_pengantaran,
+        jadwal_pelaksanaan
+    ) VALUES (
+        ?, ?, ?, ?, ?, ?, ?, ?, ?,
+        'Pending', 'Unpaid', ?, ?, ?
+    )
+");
 
         $stmt->bind_param(
-            "sisssdddsss",
+            "sisssddddsss",
             $no_pesanan,
             $user_id,
             $nama,
@@ -505,6 +507,7 @@ function createCheckoutOrder(
             $latitude,
             $longitude,
             $total_harga,
+            $biaya_tambahan_luar_kota,
             $metode_pembayaran,
             $metode_pengantaran,
             $jadwal_sql

@@ -399,13 +399,33 @@ unset($_SESSION['flash_layanan']);
                 align-items: flex-start;
             }
         }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            right: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #30304b;
+        }
+
+        .sidebar-bottom a {
+            display: block;
+            padding: 11px 13px;
+            color: #c4c4d8;
+            font-size: 13px;
+            border-radius: 9px;
+        }
     </style>
 </head>
 
 <body>
 
     <aside class="sidebar">
-        <div class="brand"><span>C</span> Cuci Disini</div>
+        <div class="brand">
+            <span class="brand-mark">C</span>
+            Cuci Disini
+        </div>
 
         <div class="menu-label">MENU UTAMA</div>
 
@@ -413,8 +433,15 @@ unset($_SESSION['flash_layanan']);
             <a href="dashboard.php">⌂ Dashboard</a>
             <a href="pesanan.php">📦 Manajemen Pesanan</a>
             <a href="layanan.php" class="active">🧼 Manajemen Layanan</a>
+            <a href="feedback.php">💬 Manajemen Feedback</a>
+            <a href="users.php">👤 Manajemen User</a>
+
             <a href="../index.php">↗ Lihat Website</a>
         </nav>
+
+        <div class="sidebar-bottom">
+            <a href="../logout.php">⇥ Keluar dari akun</a>
+        </div>
     </aside>
 
     <main class="main">
