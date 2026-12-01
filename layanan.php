@@ -151,6 +151,7 @@ $total_layanan = count($layanan_list);
 <body>
 
   <!-- Header -->
+  <!-- Header -->
   <header class="site-header">
     <div class="container">
       <a href="index.php" class="brand">
@@ -192,7 +193,7 @@ $total_layanan = count($layanan_list);
     </div>
   </header>
 
-  <!-- Navigation -->
+  <!-- Category Nav -->
   <nav class="nav-bar" aria-label="Primary">
     <div class="container">
       <a href="layanan.php" class="all-cats">
@@ -203,13 +204,13 @@ $total_layanan = count($layanan_list);
         </svg>
         Semua Layanan
       </a>
-
       <div class="main-nav">
         <a href="index.php">Home</a>
         <a href="layanan.php" aria-current="page">Layanan</a>
         <a href="pesanan.php">Pesanan</a>
         <a href="kontak.php">Kontak</a>
         <a href="feedback.php">Feedback</a>
+        <a href="kebijakan.php">Kebijakan</a>
         <?php if (!$is_logged_in): ?>
           <a href="login.php">Login</a>
         <?php endif; ?>
@@ -220,28 +221,22 @@ $total_layanan = count($layanan_list);
   <!-- Mobile Drawer -->
   <div class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-head">
-      <a href="index.php" class="brand">
-        <span class="brand-mark">C</span> Cuci Disini
-      </a>
+      <a href="index.php" class="brand"><span class="brand-mark">C</span> Cuci Disini</a>
       <button class="drawer-close" aria-label="Close menu">Close ✕</button>
     </div>
-
     <a href="index.php">Home</a>
     <a href="layanan.php">Layanan</a>
     <a href="pesanan.php">Pesanan</a>
     <a href="kontak.php">Kontak</a>
     <a href="feedback.php">Feedback</a>
-
+    <a href="kebijakan.php">Kebijakan</a>
     <?php if ($is_logged_in): ?>
       <a href="profile.php">Profil Saya</a>
       <a href="logout.php">Keluar</a>
     <?php else: ?>
-      <a href="login.php" class="btn btn--indigo" style="margin-top:var(--s5);justify-content:center">
-        Login / Daftar →
-      </a>
+      <a href="login.php" class="btn btn--indigo" style="margin-top:var(--s5);justify-content:center">Login / Daftar →</a>
     <?php endif; ?>
   </div>
-
   <main id="main">
 
     <!-- Page Heading -->

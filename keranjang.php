@@ -585,16 +585,26 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
         <div class="container">
             <a href="index.php" class="brand">
                 <span class="brand-mark">C</span>
-                Cuci Disini
+                cuci disini
             </a>
 
             <div class="icon-row">
-                <a href="profile.php" class="icon-btn" aria-label="Profil Saya">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                        <circle cx="12" cy="8" r="4" />
-                        <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
-                    </svg>
-                </a>
+                <?php if ($is_logged_in): ?>
+                    <a href="profile.php" class="icon-btn" aria-label="Profil Saya">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+                        </svg>
+                    </a>
+                <?php else: ?>
+                    <a href="login.php" class="icon-btn" aria-label="Login">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                            <polyline points="10 17 15 12 10 7" />
+                            <line x1="15" y1="12" x2="3" y2="12" />
+                        </svg>
+                    </a>
+                <?php endif; ?>
 
                 <a href="keranjang.php" class="icon-btn icon-btn--cart" aria-label="Keranjang">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -612,6 +622,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
         </div>
     </header>
 
+    <!-- Category Nav -->
     <nav class="nav-bar" aria-label="Primary">
         <div class="container">
             <a href="layanan.php" class="all-cats">
@@ -628,7 +639,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
                 <a href="pesanan.php">Pesanan</a>
                 <a href="kontak.php">Kontak</a>
                 <a href="feedback.php">Feedback</a>
-                <a href="keranjang.php" aria-current="page">Keranjang</a>
+                <a href="kebijakan.php">Kebijakan</a>
                 <?php if (!$is_logged_in): ?>
                     <a href="login.php">Login</a>
                 <?php endif; ?>
@@ -647,6 +658,7 @@ $selected_addons = getSelectedCartAddons($conn, $user_id);
         <a href="pesanan.php">Pesanan</a>
         <a href="kontak.php">Kontak</a>
         <a href="feedback.php">Feedback</a>
+        <a href="kebijakan.php">Kebijakan</a>
         <?php if ($is_logged_in): ?>
             <a href="profile.php">Profil Saya</a>
             <a href="logout.php">Keluar</a>

@@ -320,6 +320,7 @@ $old_pesan = feedbackInput('pesan');
 <body>
 
     <!-- Header -->
+    <!-- Header -->
     <header class="site-header">
         <div class="container">
             <a href="index.php" class="brand">
@@ -338,9 +339,9 @@ $old_pesan = feedbackInput('pesan');
                 <?php else: ?>
                     <a href="login.php" class="icon-btn" aria-label="Login">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-                            <polyline points="10 17 15 12 10 7"/>
-                            <line x1="15" y1="12" x2="3" y2="12"/>
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                            <polyline points="10 17 15 12 10 7" />
+                            <line x1="15" y1="12" x2="3" y2="12" />
                         </svg>
                     </a>
                 <?php endif; ?>
@@ -378,6 +379,7 @@ $old_pesan = feedbackInput('pesan');
                 <a href="pesanan.php">Pesanan</a>
                 <a href="kontak.php">Kontak</a>
                 <a href="feedback.php" aria-current="page">Feedback</a>
+                <a href="kebijakan.php">Kebijakan</a>
                 <?php if (!$is_logged_in): ?>
                     <a href="login.php">Login</a>
                 <?php endif; ?>
@@ -396,6 +398,7 @@ $old_pesan = feedbackInput('pesan');
         <a href="pesanan.php">Pesanan</a>
         <a href="kontak.php">Kontak</a>
         <a href="feedback.php">Feedback</a>
+        <a href="kebijakan.php">Kebijakan</a>
         <?php if ($is_logged_in): ?>
             <a href="profile.php">Profil Saya</a>
             <a href="logout.php">Keluar</a>
