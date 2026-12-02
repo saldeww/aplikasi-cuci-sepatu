@@ -2,8 +2,8 @@
 session_start();
 date_default_timezone_set('Asia/Jakarta');
 
-require_once 'config/database.php';
-require_once 'functions/helper.php';
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/functions/helper.php';
 
 $is_logged_in = !empty($_SESSION['user_id']);
 $user_id      = $is_logged_in ? (int) $_SESSION['user_id'] : 0;
@@ -12,13 +12,17 @@ $user_id      = $is_logged_in ? (int) $_SESSION['user_id'] : 0;
 $cart_count = 0;
 if ($is_logged_in && isset($conn) && $conn instanceof mysqli) {
   $stmt = $conn->prepare("SELECT COALESCE(SUM(jumlah), 0) FROM keranjang WHERE user_id = ?");
-  $stmt->bind_param("i", $user_id);
-  $stmt->execute();
-  $cart_count = (int) $stmt->get_result()->fetch_row()[0];
-  $stmt->close();
+  if ($stmt) {
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $cart_count = (int) $stmt->get_result()->fetch_row()[0];
+    $stmt->close();
+  }
 }
 
-$layanan_unggulan = isset($layanan_list) ? array_slice($layanan_list, 0, 5) : [];
+$layanan_unggulan = isset($layanan_list) && is_array($layanan_list)
+  ? array_slice($layanan_list, 0, 5)
+  : [];
 
 // Data cadangan jika komentar di database masih NULL atau jumlah review berkomentar masih sedikit
 $fallback_reviews = [
@@ -48,6 +52,8 @@ $fallback_reviews = [
   ],
 ];
 
+$review_list = [];
+
 $sql_reviews = "
     SELECT
         r.rating,
@@ -70,26 +76,18 @@ $sql_reviews = "
     LIMIT 10
 ";
 
-if ($res_reviews = $conn->query($sql_reviews)) {
+if (isset($conn) && $conn instanceof mysqli && ($res_reviews = $conn->query($sql_reviews))) {
   while ($row = $res_reviews->fetch_assoc()) {
-
     $review_list[] = [
-      'nama' => !empty($row['nama_customer'])
-        ? $row['nama_customer']
-        : 'Pelanggan',
-
-      'layanan' => !empty($row['nama_layanan'])
-        ? $row['nama_layanan']
-        : 'Perawatan Sepatu',
-
-      'rating' => max(1, min(5, (int) ($row['rating'] ?? 5))),
-
-      'komentar' => trim($row['komentar']),
+      'nama'     => !empty($row['nama_customer']) ? $row['nama_customer'] : 'Pelanggan',
+      'layanan'  => !empty($row['nama_layanan']) ? $row['nama_layanan'] : 'Perawatan Sepatu',
+      'rating'   => max(1, min(5, (int) ($row['rating'] ?? 5))),
+      'komentar' => trim((string) ($row['komentar'] ?? '')),
     ];
   }
-
   $res_reviews->free();
 }
+
 if (count($review_list) < 4) {
   foreach ($fallback_reviews as $fb) {
     if (count($review_list) >= 4) {

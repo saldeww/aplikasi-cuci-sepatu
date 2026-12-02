@@ -1,7 +1,8 @@
-
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 date_default_timezone_set('Asia/Jakarta');
 
@@ -10,172 +11,128 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../functions/helper.php';
 
-// Redirect helper
-function redirectPesanan(string $message, int $pesanan_id = 0): void
+/**
+ * Redirect ke halaman pesanan dengan pesan flash opsional.
+ */
+function redirectPesanan(string $message = '', int $pesananId = 0): never
 {
-    $_SESSION['flash_pesanan'] = $message;
-
-    $url = '../pesanan.php';
-
-    if ($pesanan_id > 0) {
-        $url .= '#pesanan-' . $pesanan_id;
+    if ($message !== '') {
+        $_SESSION['flash_pesanan'] = $message;
     }
 
-    header('Location: ' . $url);
+    $target = '../pesanan.php';
+    if ($pesananId > 0) {
+        $target .= '#pesanan-' . $pesananId;
+    }
+
+    header('Location: ' . $target);
     exit;
 }
 
-// Hanya izinkan POST
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../pesanan.php');
-    exit;
-}
-
-// Autentikasi
-if (empty($_SESSION['user_id'])) {
+/**
+ * Redirect ke halaman login.
+ */
+function redirectLogin(): never
+{
     header('Location: ../login.php');
     exit;
 }
 
-$user_id = (int) $_SESSION['user_id'];
-
-// Validasi CSRF
-$csrf_session = $_SESSION['csrf_review'] ?? '';
-$csrf_post = $_POST['csrf_token'] ?? '';
-
-if (
-    !is_string($csrf_session) ||
-    !is_string($csrf_post) ||
-    $csrf_session === '' ||
-    !hash_equals($csrf_session, $csrf_post)
-) {
-    redirectPesanan('Sesi tidak valid atau kadaluarsa. Silakan coba lagi.');
+// Hanya proses request POST
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    redirectPesanan();
 }
 
-// Validasi input
-$pesanan_id = filter_input(INPUT_POST, 'pesanan_id', FILTER_VALIDATE_INT);
-$rating = filter_input(INPUT_POST, 'rating', FILTER_VALIDATE_INT);
-$komentar = trim((string) ($_POST['komentar'] ?? ''));
+// Pastikan pengguna sudah login
+if (empty($_SESSION['user_id'])) {
+    redirectLogin();
+}
 
-$pesanan_id = $pesanan_id ?: 0;
-$rating = $rating ?: 0;
+$userId = (int) $_SESSION['user_id'];
 
-if ($pesanan_id <= 0) {
+// Validasi token CSRF
+$csrfSession = $_SESSION['csrf_review'] ?? '';
+$csrfPost    = $_POST['csrf_token'] ?? '';
+
+if (
+    !is_string($csrfSession) ||
+    !is_string($csrfPost) ||
+    $csrfSession === '' ||
+    !hash_equals($csrfSession, $csrfPost)
+) {
+    redirectPesanan('Sesi tidak valid atau kedaluwarsa. Silakan muat ulang halaman.');
+}
+
+// Ambil dan validasi input form
+$pesananId = filter_input(INPUT_POST, 'pesanan_id', FILTER_VALIDATE_INT) ?: 0;
+$rating    = filter_input(INPUT_POST, 'rating', FILTER_VALIDATE_INT) ?: 0;
+$komentar  = trim((string) ($_POST['komentar'] ?? ''));
+
+if ($pesananId <= 0) {
     redirectPesanan('Pesanan tidak valid.');
 }
 
 if ($rating < 1 || $rating > 5) {
-    redirectPesanan(
-        'Silakan pilih rating antara 1 sampai 5 bintang.',
-        $pesanan_id
-    );
+    redirectPesanan('Silakan pilih rating antara 1 sampai 5 bintang.', $pesananId);
 }
 
-// Validasi panjang komentar
 if (mb_strlen($komentar, 'UTF-8') > 1000) {
-    redirectPesanan(
-        'Komentar maksimal 1000 karakter.',
-        $pesanan_id
-    );
+    redirectPesanan('Komentar maksimal 1000 karakter.', $pesananId);
 }
 
-$komentar_db = $komentar !== '' ? $komentar : null;
+$komentarDb = $komentar !== '' ? $komentar : null;
+
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    error_log('Review handler error: koneksi database tidak tersedia.');
+    redirectPesanan('Terjadi gangguan koneksi database. Silakan coba lagi.', $pesananId);
+}
 
 try {
-
-    // Verifikasi kepemilikan pesanan
+    // Cek kepemilikan dan kelayakan pesanan untuk direview
     $stmt = $conn->prepare("
-        SELECT
-            id,
-            status_pesanan,
-            status_pembayaran
+        SELECT id, status_pesanan, status_pembayaran
         FROM pesanan
-        WHERE id = ?
-          AND user_id = ?
+        WHERE id = ? AND user_id = ?
         LIMIT 1
     ");
-
-    $stmt->bind_param("ii", $pesanan_id, $user_id);
+    $stmt->bind_param('ii', $pesananId, $userId);
     $stmt->execute();
-
     $pesanan = $stmt->get_result()->fetch_assoc();
-
     $stmt->close();
 
     if (!$pesanan) {
-        redirectPesanan(
-            'Pesanan tidak ditemukan atau bukan milik akun kamu.'
-        );
+        redirectPesanan('Pesanan tidak ditemukan atau bukan milik akun kamu.');
     }
 
-    // Validasi status
-    $status_pesanan = strtolower(
-        trim((string) $pesanan['status_pesanan'])
-    );
+    $statusPesanan    = strtolower(trim((string) ($pesanan['status_pesanan'] ?? '')));
+    $statusPembayaran = strtolower(trim((string) ($pesanan['status_pembayaran'] ?? '')));
 
-    $status_pembayaran = strtolower(
-        trim((string) $pesanan['status_pembayaran'])
-    );
-
-    if ($status_pesanan !== 'selesai') {
-        redirectPesanan(
-            'Review hanya dapat diberikan setelah pesanan selesai.',
-            $pesanan_id
-        );
+    if ($statusPesanan !== 'selesai') {
+        redirectPesanan('Review hanya dapat diberikan setelah pesanan selesai.', $pesananId);
     }
 
-    if ($status_pembayaran !== 'paid') {
-        redirectPesanan(
-            'Review hanya dapat diberikan untuk pesanan yang sudah lunas.',
-            $pesanan_id
-        );
+    if ($statusPembayaran !== 'paid') {
+        redirectPesanan('Review hanya dapat diberikan untuk pesanan yang sudah lunas.', $pesananId);
     }
 
-    // Simpan review
-    // Constraint UNIQUE di database menjadi perlindungan utama
+    // Simpan review (unik per pesanan_id lewat constraint UNIQUE di database)
     $stmt = $conn->prepare("
-        INSERT INTO reviews (
-            pesanan_id,
-            customer_id,
-            rating,
-            komentar,
-            created_at
-        )
+        INSERT INTO reviews (pesanan_id, customer_id, rating, komentar, created_at)
         VALUES (?, ?, ?, ?, NOW())
     ");
-
-    $stmt->bind_param(
-        "iiis",
-        $pesanan_id,
-        $user_id,
-        $rating,
-        $komentar_db
-    );
-
+    $stmt->bind_param('iiis', $pesananId, $userId, $rating, $komentarDb);
     $stmt->execute();
     $stmt->close();
 
-    // Regenerasi token CSRF
+    // Rotasi token CSRF setelah submit sukses
     $_SESSION['csrf_review'] = bin2hex(random_bytes(32));
 
-    redirectPesanan(
-        'Terima kasih! Review kamu berhasil disimpan.',
-        $pesanan_id
-    );
+    redirectPesanan('Terima kasih! Review kamu berhasil disimpan.', $pesananId);
 } catch (mysqli_sql_exception $e) {
-
-    // Error duplicate entry
     if ((int) $e->getCode() === 1062) {
-        redirectPesanan(
-            'Kamu sudah memberikan review untuk pesanan ini.',
-            $pesanan_id
-        );
+        redirectPesanan('Kamu sudah memberikan review untuk pesanan ini.', $pesananId);
     }
 
     error_log('Review handler error: ' . $e->getMessage());
-
-    redirectPesanan(
-        'Gagal menyimpan review. Silakan coba beberapa saat lagi.',
-        $pesanan_id
-    );
+    redirectPesanan('Gagal menyimpan review. Silakan coba beberapa saat lagi.', $pesananId);
 }
