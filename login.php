@@ -112,13 +112,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <!-- Header -->
   <header class="site-header">
     <div class="container">
-      <a href="index.php" class="brand"><span class="brand-mark">C</span> Cuci Disini</a>
-      <button class="nav-toggle" aria-label="Open menu">≡</button>
+      <a href="index.php" class="brand">
+        <span class="brand-mark">C</span>
+        cuci disini
+      </a>
+
+      <div class="icon-row">
+        <a href="profile.php" class="icon-btn" aria-label="Profil Saya">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+          </svg>
+        </a>
+        <a href="login.php" class="icon-btn" aria-label="Login">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+        </a>
+
+
+        <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">≡</button>
+      </div>
     </div>
   </header>
 
+  <!-- Category Nav -->
   <nav class="nav-bar" aria-label="Primary">
     <div class="container">
       <a href="layanan.php" class="all-cats">
@@ -126,18 +149,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <line x1="3" y1="6" x2="21" y2="6" />
           <line x1="3" y1="12" x2="21" y2="12" />
           <line x1="3" y1="18" x2="21" y2="18" />
-        </svg>Semua Layanan</a>
+        </svg>
+        Semua Layanan
+      </a>
       <div class="main-nav">
-        <a href="index.php">Home</a>
+        <a href="index.php" aria-current="page">Home</a>
         <a href="layanan.php">Layanan</a>
         <a href="pesanan.php">Pesanan</a>
         <a href="kontak.php">Kontak</a>
         <a href="feedback.php">Feedback</a>
-        <a href="login.php" aria-current="page">Login</a>
+        <a href="kebijakan.php">Kebijakan</a>
+        <a href="login.php">Login</a>
       </div>
     </div>
   </nav>
 
+  <!-- Mobile Drawer -->
   <div class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-head">
       <a href="index.php" class="brand"><span class="brand-mark">C</span> Cuci Disini</a>
@@ -148,6 +175,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <a href="pesanan.php">Pesanan</a>
     <a href="kontak.php">Kontak</a>
     <a href="feedback.php">Feedback</a>
+    <a href="kebijakan.php">Kebijakan</a>
+    <a href="profile.php">Profil Saya</a>
+    <a href="logout.php">Keluar</a>
     <a href="login.php" class="btn btn--indigo" style="margin-top:var(--s5);justify-content:center">Login / Daftar →</a>
   </div>
 
