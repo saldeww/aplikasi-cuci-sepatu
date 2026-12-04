@@ -36,7 +36,7 @@ $fallback_reviews = [
     'nama'     => 'Ananda Dea Fitria',
     'layanan'  => 'Unyellowing Midsole',
     'rating'   => 5,
-    'komentar' => 'Midsole yang tadinya menguning parah jadi cerah lagi, aman nggak merusak lem.'
+    'komentar' => 'Midsole yang tadinya menguning parah jadi cerah lagi, aman nggak merusak lem gak sih ?.'
   ],
   [
     'nama'     => 'Rozalyne',
@@ -49,6 +49,18 @@ $fallback_reviews = [
     'layanan'  => 'Full Treatment Suede',
     'rating'   => 5,
     'komentar' => 'Bahan suede aman banget, warna tetap halus dan nggak keras loh ya.'
+  ],
+  [
+    'nama'     => 'Reyhan Hutomo',
+    'layanan'  => 'Deep clean suitcase',
+    'rating'   => 5,
+    'komentar' => 'aman banget loh ya, gua rekomen sih buat yang mau bersihin koper, tas, sepatu, dan barang pribadi lainnya.'
+  ],
+  [
+    'nama'     => 'Reza Auditore',
+    'layanan'  => 'Deep clean suitcase',
+    'rating'   => 5,
+    'komentar' => '5 Ribu ? Anjing Miskin Sulit Susah Ripuh Busung Lapar Homeless Gonorhea Syphilis HIV AIDS Rumah Kardus'
   ],
 ];
 
