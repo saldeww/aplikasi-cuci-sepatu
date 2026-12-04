@@ -100,9 +100,9 @@ if (isset($conn) && $conn instanceof mysqli && ($res_reviews = $conn->query($sql
   $res_reviews->free();
 }
 
-if (count($review_list) < 4) {
+if (count($review_list) < 6) {
   foreach ($fallback_reviews as $fb) {
-    if (count($review_list) >= 4) {
+    if (count($review_list) >= 6) {
       break;
     }
     $review_list[] = $fb;
@@ -416,7 +416,7 @@ if (count($review_list) < 4) {
       <div class="container">
         <div class="section-head">
           <h2>Kata Mereka Tentang Cuci Disini</h2>
-          <a href="pesanan.php" class="view-all">Tulis Review</a>
+          <a href="pesanan.php" class="view-all">Sudah Pernah Order ? Tulis Reviewmu disini</a>
         </div>
       </div>
 
