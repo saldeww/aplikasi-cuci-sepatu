@@ -30,7 +30,7 @@ $fallback_reviews = [
     'nama'     => 'Satrio Dwi Nugroho',
     'layanan'  => 'Deep Clean Sneakers',
     'rating'   => 5,
-    'komentar' => 'Sepatu putihku yang kena lumpur balik kinclong lagi, antar jemputnya juga tepat waktu!'
+    'komentar' => 'Woilah cik ! Sepatu putihku yang kena lumpur balik kinclong lagi, antar jemputnya juga tepat waktu!'
   ],
   [
     'nama'     => 'Ananda Dea Fitria',
@@ -48,7 +48,7 @@ $fallback_reviews = [
     'nama'     => 'Rais Agung Subakti',
     'layanan'  => 'Full Treatment Suede',
     'rating'   => 5,
-    'komentar' => 'Bahan suede aman banget, warna tetap halus dan nggak keras.'
+    'komentar' => 'Bahan suede aman banget, warna tetap halus dan nggak keras loh ya.'
   ],
 ];
 
