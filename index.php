@@ -27,25 +27,25 @@ $layanan_unggulan = isset($layanan_list) && is_array($layanan_list)
 // Data cadangan jika komentar di database masih NULL atau jumlah review berkomentar masih sedikit
 $fallback_reviews = [
   [
-    'nama'     => 'Rizky Pratama',
+    'nama'     => 'Satrio Dwi Nugroho',
     'layanan'  => 'Deep Clean Sneakers',
     'rating'   => 5,
     'komentar' => 'Sepatu putihku yang kena lumpur balik kinclong lagi, antar jemputnya juga tepat waktu!'
   ],
   [
-    'nama'     => 'Nadia Putri',
+    'nama'     => 'Ananda Dea Fitria',
     'layanan'  => 'Unyellowing Midsole',
     'rating'   => 5,
     'komentar' => 'Midsole yang tadinya menguning parah jadi cerah lagi, aman nggak merusak lem.'
   ],
   [
-    'nama'     => 'Dimas Aditya',
+    'nama'     => 'Rozalyne',
     'layanan'  => 'Fast Clean Express',
     'rating'   => 5,
     'komentar' => 'Butuh cepet buat acara besoknya, sehari jadi dan wanginya tahan lama.'
   ],
   [
-    'nama'     => 'Salsa Maharani',
+    'nama'     => 'Rais Agung Subakti',
     'layanan'  => 'Full Treatment Suede',
     'rating'   => 5,
     'komentar' => 'Bahan suede aman banget, warna tetap halus dan nggak keras.'
